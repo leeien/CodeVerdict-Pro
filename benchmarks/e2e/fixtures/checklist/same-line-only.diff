@@ -1,0 +1,126 @@
+diff --git a/rich/markdown.py b/rich/markdown.py
+index abbbb07..81d75c0 100644
+--- a/rich/markdown.py
++++ b/rich/markdown.py
+@@ -374,8 +374,13 @@ class ListItem(TextElement):
+ 
+     style_name = "markdown.item"
+ 
+-    def __init__(self) -> None:
++    @classmethod
++    def create(cls, markdown: Markdown, token: Token) -> ListItem:
++        return cls(token.meta.get("checkbox", ""))
++
++    def __init__(self, checkbox: str = "") -> None:
+         self.elements: Renderables = Renderables()
++        self.checkbox = checkbox
+ 
+     def on_child_close(self, context: MarkdownContext, child: MarkdownElement) -> bool:
+         self.elements.append(child)
+@@ -386,7 +391,7 @@ class ListItem(TextElement):
+         lines = console.render_lines(self.elements, render_options, style=self.style)
+         bullet_style = console.get_style("markdown.item.bullet", default="none")
+ 
+-        bullet = Segment(" • ", bullet_style)
++        bullet = Segment(f" {self.checkbox or '•'} ", bullet_style)
+         padding = Segment(" " * 3, bullet_style)
+         new_line = Segment("\n")
+         for first, line in loop_first(lines):
+@@ -398,13 +403,17 @@ class ListItem(TextElement):
+         self, console: Console, options: ConsoleOptions, number: int, last_number: int
+     ) -> RenderResult:
+         number_width = len(str(last_number)) + 2
+-        render_options = options.update(width=options.max_width - number_width)
++        checkbox = f"{self.checkbox} " if self.checkbox else ""
++        prefix_width = number_width + len(checkbox)
++        render_options = options.update(width=options.max_width - prefix_width)
+         lines = console.render_lines(self.elements, render_options, style=self.style)
+         number_style = console.get_style("markdown.item.number", default="none")
+ 
+         new_line = Segment("\n")
+-        padding = Segment(" " * number_width, number_style)
+-        numeral = Segment(f"{number}".rjust(number_width - 1) + " ", number_style)
++        padding = Segment(" " * prefix_width, number_style)
++        numeral = Segment(
++            f"{number}".rjust(number_width - 1) + " " + checkbox, number_style
++        )
+         for first, line in loop_first(lines):
+             yield numeral if first else padding
+             yield from line
+@@ -559,6 +568,27 @@ class Markdown(JupyterMixin):
+         parser = MarkdownIt().enable("strikethrough").enable("table")
+         self.markup = markup
+         self.parsed = parser.parse(markup)
++        for item, paragraph, inline in zip(
++            self.parsed, self.parsed[1:], self.parsed[2:]
++        ):
++            if (
++                item.type != "list_item_open"
++                or paragraph.type != "paragraph_open"
++                or inline.type != "inline"
++                or not inline.children
++            ):
++                continue
++            # Check the source as well as the text token to exclude escaped markers.
++            marker = inline.content[:3]
++            first = inline.children[0]
++            if (
++                marker in ("[x]", "[X]", "[ ]")
++                and inline.content[3:4] in (" ", "\t")
++                and first.type == "text"
++                and first.content.startswith(marker)
++            ):
++                item.meta["checkbox"] = "☐" if marker == "[ ]" else "☑"
++                first.content = first.content[3:].lstrip(" \t")
+         self.code_theme = code_theme
+         self.justify: JustifyMethod | None = justify
+         self.style = style
+diff --git a/tests/test_markdown.py b/tests/test_markdown.py
+index c461c76..f3fd898 100644
+--- a/tests/test_markdown.py
++++ b/tests/test_markdown.py
+@@ -103,6 +103,44 @@ def test_markdown_render():
+     assert rendered_markdown == expected
+ 
+ 
++def test_markdown_checklist():
++    markdown = Markdown("- [x] **Done**\n- [ ] Pending\n- [X]\tAlso done")
++    expected = [
++        "",
++        "\x1b[1m ☑ \x1b[0m\x1b[1mDone\x1b[0m",
++        "\x1b[1m ☐ \x1b[0mPending",
++        "\x1b[1m ☑ \x1b[0mAlso done",
++    ]
++    for _ in range(2):
++        assert [line.rstrip() for line in render(markdown).splitlines()] == expected
++
++
++def test_markdown_checklist_nested_and_wrapped():
++    markdown = Markdown(
++        "- Parent\n  - [x] alpha beta gamma delta\n- \\[x] Escaped\n- [x]Adjacent"
++    )
++    console = Console(width=20, file=io.StringIO(), color_system=None)
++    console.print(markdown)
++    assert [line.rstrip() for line in console.file.getvalue().splitlines()] == [
++        "",
++        " • Parent",
++        "    ☑ alpha beta",
++        "      gamma delta",
++        " • [x] Escaped",
++        " • [x]Adjacent",
++    ]
++
++
++def test_markdown_numbered_checklist():
++    markdown = Markdown("9. [x] Done\n10. [ ] Pending\n11. Ordinary")
++    assert [line.rstrip() for line in render(markdown).splitlines()] == [
++        "",
++        "\x1b[36m  9 ☑ \x1b[0mDone",
++        "\x1b[36m 10 ☐ \x1b[0mPending",
++        "\x1b[36m 11 \x1b[0mOrdinary",
++    ]
++
++
+ def test_inline_code():
+     markdown = Markdown(
+         "inline `import this` code",

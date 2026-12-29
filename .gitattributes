@@ -1,0 +1,3 @@
+# Unix launcher and byte-exact benchmark inputs
+*.sh text eol=lf
+benchmarks/e2e/fixtures/**/*.diff -text whitespace=-blank-at-eol

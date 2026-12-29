@@ -1,0 +1,7 @@
+
+import shlex
+from dotenv import get_cli_string
+def test_acceptance():
+    assert shlex.split(get_cli_string(action="set",key="FOO",value=""))==["dotenv","set","FOO",""]
+    assert shlex.split(get_cli_string(path="dir with spaces/.env",action="set",key="X",value="two words"))==["dotenv","-f","dir with spaces/.env","set","X","two words"]
+    assert get_cli_string(action="get",key="X")=="dotenv get X"

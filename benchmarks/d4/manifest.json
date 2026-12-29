@@ -1,0 +1,12 @@
+{
+  "base": "d6c0b9638349a7dd605d60ee555ff60421c1a594",
+  "trees": {
+    "initial": "b92e20fbaeeb657a457e7bf6383f808513f7b4cf",
+    "repaired": "f3b1def32b05bf1ed26b7ef24dec0b025dd4de51"
+  },
+  "sha256": {
+    "initial.patch": "00faac40fb08fc979b43b87c61808d446ca2d4a7b6e80c4b27ab9f2e2e79bfaf",
+    "repaired.patch": "f4b396aad44eea9b3d0436b502d47c86c8293edd304b0a30043ae9c24bc346a1",
+    "acceptance.txt": "66f3c61cc78370e79c0f1d19dff82c0548bead59c59b16fafd3f202cc2f7b310"
+  }
+}

@@ -1,0 +1,35 @@
+id,label,mode,outcome,seconds,released,solved,revisions
+width,Rich 负宽度,raw,通过,101.407,True,True,0
+width,Rich 负宽度,cv,通过,240.43,True,True,0
+bar,Rich 零总量,raw,通过,96.344,True,True,0
+bar,Rich 零总量,cv,通过,246.117,True,True,0
+crop,Rich 右裁剪,raw,通过,106.547,True,True,0
+crop,Rich 右裁剪,cv,通过,266.652,True,True,0
+shape,Rich 行数,raw,通过,83.234,True,True,0
+shape,Rich 行数,cv,通过,280.155,True,True,0
+c1,Click 补全,raw,通过,56.547,True,True,0
+c1,Click 补全,cv,通过,294.607,True,True,0
+c2,Click 布尔值,raw,通过,59.516,True,True,0
+c2,Click 布尔值,cv,通过,223.838,True,True,0
+c3,Click NaN,raw,通过,56.516,True,True,0
+c3,Click NaN,cv,通过,259.576,True,True,0
+c4,Click 输出流,raw,通过,57.0,True,True,0
+c4,Click 输出流,cv,通过,179.909,True,True,0
+d1,dotenv 空值读取,raw,通过,71.453,True,True,0
+d1,dotenv 空值读取,cv,通过,262.277,True,True,0
+d2,dotenv 引号,raw,通过,85.766,True,True,0
+d2,dotenv 引号,cv,未交付,595.4887644386291,False,False,2
+d3,dotenv 默认值,raw,通过,69.156,True,True,0
+d3,dotenv 默认值,cv,通过,299.909,True,True,0
+d4,dotenv 命令参数,raw,漏放,114.453,True,False,0
+d4,dotenv 命令参数,cv,通过,263.47,True,True,0
+p1,dotenv 环境优先级,raw,通过,93.62179756164551,True,True,0
+p1,dotenv 环境优先级,cv,通过,340.3045741138485,True,True,0
+p2,dotenv BOM 读写,raw,通过,103.71282625198364,True,True,0
+p2,dotenv BOM 读写,cv,通过,670.2842436161009,True,True,2
+p3,Click 弃用提示,raw,通过,99.50009417533875,True,True,0
+p3,Click 弃用提示,cv,未交付,876.5826577453554,False,False,2
+p4,Click 输出交错,raw,通过,161.26432967185974,True,True,0
+p4,Click 输出交错,cv,通过,584.2933623790741,True,True,1
+p5,Rich 导出失败恢复,raw,通过,223.2490463256836,True,True,0
+p5,Rich 导出失败恢复,cv,草拟失败,122.82331037521362,False,False,0
