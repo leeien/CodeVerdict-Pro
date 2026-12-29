@@ -1,3 +1,5 @@
+import os
+import py_compile
 import subprocess
 import sys
 from unittest.mock import Mock
@@ -36,7 +38,13 @@ def test_exact_approved_bytes_reproduce_and_verify(acceptance):
     assert contract
     assert fast_path.probe(str(repo), sys.executable, contract, None) is False
     test.write_text("def test_behavior(): assert False\n", encoding="utf8")
-    (repo / "sample.py").write_text("def target(): return 1\n", encoding="utf8")
+    # Reproduce a timestamp-based pyc collision even on slow runners.
+    source = repo / "sample.py"
+    stamp = source.stat().st_mtime_ns
+    py_compile.compile(str(source), doraise=True,
+                       invalidation_mode=py_compile.PycInvalidationMode.TIMESTAMP)
+    source.write_text("def target(): return 1\n", encoding="utf8")
+    os.utime(source, ns=(stamp, stamp))
     assert fast_path.probe(str(repo), sys.executable, contract, None) is True
 
 

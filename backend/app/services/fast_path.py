@@ -118,6 +118,11 @@ def probe(path: str, python: str, contract: Contract, deadline: float | None) ->
             result = subprocess.run(
                 [
                     python,
+                    # -B alone still reads existing bytecode. Keep stale repository
+                    # caches out of this probe even for same-size, same-second edits.
+                    "-B",
+                    "-X",
+                    f"pycache_prefix={root / 'pycache'}",
                     "-m",
                     "pytest",
                     "-q",

@@ -344,9 +344,12 @@ def _python_symbols(source: str) -> list[dict]:
             for tgt in node.targets:
                 if isinstance(tgt, ast.Name) and not tgt.id.startswith("_"):
                     symbols.append({"n": tgt.id, "k": "const", "l": node.lineno})
-        elif isinstance(node, ast.AnnAssign) and isinstance(node.target, ast.Name):
-            if not node.target.id.startswith("_"):
-                symbols.append({"n": node.target.id, "k": "const", "l": node.lineno})
+        elif (
+            isinstance(node, ast.AnnAssign)
+            and isinstance(node.target, ast.Name)
+            and not node.target.id.startswith("_")
+        ):
+            symbols.append({"n": node.target.id, "k": "const", "l": node.lineno})
     return symbols
 
 
